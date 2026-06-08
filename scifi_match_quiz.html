@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Sci-Fi Novel Are You? — A Cosmic Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f1e4c9;
+    --card:#fbf3e0;
+    --ink:#15192e;
+    --orange:#ee4a25;
+    --teal:#0f8a86;
+    --mustard:#f4b400;
+    --pink:#e84a7a;
+    --shadow:6px 6px 0 var(--ink);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Space Mono',monospace;
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(var(--ink) 1px, transparent 1.4px);
+    background-size:18px 18px;
+    background-position:0 0;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:32px 16px 80px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  /* grain overlay */
+  body::after{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.06;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .frame{
+    width:100%;
+    max-width:660px;
+    background:var(--card);
+    border:4px solid var(--ink);
+    box-shadow:var(--shadow);
+    position:relative;
+    z-index:2;
+    padding:0;
+  }
+
+  /* masthead */
+  .masthead{
+    border-bottom:4px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:10px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+  }
+  .masthead .dot{color:var(--mustard);}
+
+  .stage{padding:30px 26px 36px;position:relative;}
+
+  /* starburst badge */
+  .burst{
+    position:absolute;
+    top:-26px;right:18px;
+    width:96px;height:96px;
+    background:var(--mustard);
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;
+    font-family:'Anton',sans-serif;
+    font-size:13px;line-height:1.05;
+    letter-spacing:.5px;
+    border:3px solid var(--ink);
+    clip-path:polygon(50% 0%,61% 12%,78% 6%,77% 24%,94% 25%,84% 39%,100% 50%,84% 61%,94% 75%,77% 76%,78% 94%,61% 88%,50% 100%,39% 88%,22% 94%,23% 76%,6% 75%,16% 61%,0% 50%,16% 39%,6% 25%,23% 24%,22% 6%,39% 12%);
+    transform:rotate(-12deg);
+    animation:spin 18s linear infinite;
+    z-index:5;
+  }
+  @keyframes spin{to{transform:rotate(348deg);}}
+
+  .eyebrow{
+    display:inline-block;
+    background:var(--teal);
+    color:var(--card);
+    font-weight:700;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    padding:5px 12px;
+    border:3px solid var(--ink);
+    margin-bottom:18px;
+    transform:rotate(-1.5deg);
+  }
+
+  h1.title{
+    font-family:'Bungee',sans-serif;
+    font-size:clamp(30px,7.5vw,52px);
+    line-height:.96;
+    text-transform:uppercase;
+    margin-bottom:6px;
+    color:var(--orange);
+    text-shadow:3px 3px 0 var(--ink);
+  }
+  h1.title em{font-style:normal;color:var(--teal);}
+
+  .lede{
+    font-size:14px;
+    line-height:1.6;
+    max-width:46ch;
+    margin:16px 0 26px;
+  }
+
+  /* buttons */
+  .btn{
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    cursor:pointer;
+    border:3px solid var(--ink);
+    background:var(--orange);
+    color:var(--card);
+    padding:14px 22px;
+    font-size:15px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .08s ease, box-shadow .08s ease, background .15s;
+  }
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink);}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+  .btn.teal{background:var(--teal);}
+  .btn.ghost{background:var(--card);color:var(--ink);}
+
+  /* progress */
+  .progress{
+    display:flex;gap:6px;margin-bottom:8px;
+  }
+  .progress .seg{
+    flex:1;height:12px;border:2px solid var(--ink);background:var(--card);
+  }
+  .progress .seg.on{background:var(--pink);}
+  .qmeta{
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--ink);opacity:.7;margin-bottom:18px;
+  }
+
+  h2.q{
+    font-family:'Anton',sans-serif;
+    font-size:clamp(24px,5.5vw,34px);
+    line-height:1.05;
+    letter-spacing:.5px;
+    margin-bottom:22px;
+    text-transform:uppercase;
+  }
+
+  .options{display:flex;flex-direction:column;gap:12px;}
+  .opt{
+    display:flex;align-items:center;gap:14px;text-align:left;
+    width:100%;
+    background:var(--card);
+    border:3px solid var(--ink);
+    padding:14px 16px;
+    cursor:pointer;
+    font-family:'Space Mono',monospace;
+    font-size:14px;line-height:1.4;
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .08s, box-shadow .08s, background .12s;
+  }
+  .opt:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink);background:#fff;}
+  .opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+  .opt .key{
+    flex:0 0 34px;height:34px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Anton',sans-serif;font-size:18px;
+    background:var(--teal);color:var(--card);
+    border:2px solid var(--ink);
+  }
+  .opt:nth-child(2) .key{background:var(--orange);}
+  .opt:nth-child(3) .key{background:var(--pink);}
+  .opt:nth-child(4) .key{background:var(--mustard);color:var(--ink);}
+
+  /* results */
+  .results-head{
+    font-family:'Bungee',sans-serif;
+    font-size:clamp(24px,6vw,40px);
+    line-height:1;
+    text-transform:uppercase;
+    color:var(--teal);
+    text-shadow:3px 3px 0 var(--ink);
+    margin-bottom:6px;
+  }
+  .results-sub{font-size:13px;margin-bottom:24px;line-height:1.5;}
+
+  .pick{
+    border:3px solid var(--ink);
+    background:var(--card);
+    box-shadow:5px 5px 0 var(--ink);
+    margin-bottom:20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .pick .rank{
+    position:absolute;top:0;left:0;
+    font-family:'Anton',sans-serif;
+    font-size:34px;
+    background:var(--ink);color:var(--mustard);
+    width:48px;height:48px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pick .body{padding:16px 18px 16px 60px;}
+  .pick h3{
+    font-family:'Anton',sans-serif;
+    font-size:clamp(19px,4.5vw,26px);
+    line-height:1.05;text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .pick .byline{font-size:12px;font-weight:700;color:var(--orange);margin-bottom:10px;}
+  .pick .blurb{font-size:13px;line-height:1.55;margin-bottom:12px;}
+  .pick .why{
+    font-size:12px;line-height:1.5;
+    background:var(--teal);color:var(--card);
+    padding:8px 11px;border:2px solid var(--ink);
+    display:inline-block;
+  }
+  .pick .why b{color:var(--mustard);}
+  .pick.voice .body{padding-bottom:10px;}
+  .flag{
+    display:inline-block;font-size:10px;letter-spacing:1px;
+    text-transform:uppercase;font-weight:700;
+    background:var(--pink);color:var(--card);
+    border:2px solid var(--ink);padding:3px 8px;margin-bottom:10px;
+  }
+
+  .footer-note{
+    margin-top:10px;font-size:11px;line-height:1.5;opacity:.75;text-align:center;
+  }
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;justify-content:center;}
+
+  .fade{animation:fade .35s ease both;}
+  @keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  .stagger > *{opacity:0;animation:fade .4s ease forwards;}
+  .stagger > *:nth-child(1){animation-delay:.05s;}
+  .stagger > *:nth-child(2){animation-delay:.13s;}
+  .stagger > *:nth-child(3){animation-delay:.21s;}
+  .stagger > *:nth-child(4){animation-delay:.29s;}
+  .stagger > *:nth-child(5){animation-delay:.37s;}
+  .stagger > *:nth-child(6){animation-delay:.45s;}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="masthead">
+    <span>Issue No. 100 <span class="dot">★</span> Pulp Quiz Dept.</span>
+    <span>Est. 1818 <span class="dot">★</span> Galactic Edition</span>
+  </div>
+  <div class="stage" id="stage"><!-- rendered by JS --></div>
+</div>
+
+<script>
+/* ---------- THE 100 (drawn from the diverse reading list) ---------- */
+/* tags: era(classic/modern/contemporary) + genre/theme/vibe/setting/read; v = underrepresented/global voice */
+const BOOKS = [
+  {t:"Frankenstein",a:"Mary Shelley",y:1818,n:"Often called the first SF novel — ambition, creation, and consequence.",g:["classic","cerebral","dark","earth","consciousness","identity","literary"],v:false},
+  {t:"The Time Machine",a:"H.G. Wells",y:1895,n:"The archetypal time-travel novel and a parable of class.",g:["classic","adventure","timebend","cerebral","earth"],v:false},
+  {t:"We",a:"Yevgeny Zamyatin",y:1924,n:"The dystopia that influenced Orwell and Huxley.",g:["classic","dystopia","dark","politics","earth","cerebral"],v:true},
+  {t:"Brave New World",a:"Aldous Huxley",y:1932,n:"Engineered happiness and the cost of stability.",g:["classic","dystopia","dark","politics","earth","cerebral"],v:false},
+  {t:"Nineteen Eighty-Four",a:"George Orwell",y:1949,n:"Surveillance, language, and authoritarian power.",g:["classic","dystopia","dark","politics","earth"],v:false},
+  {t:"Foundation",a:"Isaac Asimov",y:1951,n:"Galactic empire and the science of predicting history.",g:["classic","space","cerebral","politics","hardsf"],v:false},
+  {t:"Fahrenheit 451",a:"Ray Bradbury",y:1953,n:"Censorship and a world that burns its books.",g:["classic","dystopia","dark","earth","literary"],v:false},
+  {t:"Childhood's End",a:"Arthur C. Clarke",y:1953,n:"Benevolent alien overlords and human transcendence.",g:["classic","aliens","cerebral","space","consciousness"],v:false},
+  {t:"The Stars My Destination",a:"Alfred Bester",y:1956,n:"A revenge tale that prefigured cyberpunk.",g:["classic","adventure","space","cyber"],v:false},
+  {t:"A Canticle for Leibowitz",a:"Walter M. Miller Jr.",y:1959,n:"Knowledge and faith across post-nuclear centuries.",g:["classic","dark","survival","cerebral","earth"],v:false},
+  {t:"Solaris",a:"Stanisław Lem",y:1961,n:"First contact with a truly alien intelligence.",g:["classic","aliens","cerebral","weird","consciousness","space","other"],v:true},
+  {t:"Stranger in a Strange Land",a:"Robert A. Heinlein",y:1961,n:"A human raised by Martians upends Earth.",g:["classic","cerebral","identity","earth"],v:false},
+  {t:"The Man in the High Castle",a:"Philip K. Dick",y:1962,n:"Alternate history where the Axis won.",g:["classic","timebend","dark","politics","earth","cerebral"],v:false},
+  {t:"Dune",a:"Frank Herbert",y:1965,n:"Ecology, religion, and empire on a desert world.",g:["classic","adventure","space","politics","ecology","other"],v:false},
+  {t:"Babel-17",a:"Samuel R. Delany",y:1966,n:"Language as a weapon, from a pioneering Black, gay author.",g:["classic","space","cerebral","identity"],v:true},
+  {t:"Do Androids Dream of Electric Sheep?",a:"Philip K. Dick",y:1968,n:"What separates the human from the machine.",g:["classic","ai","cerebral","dark","earth","consciousness"],v:false},
+  {t:"Slaughterhouse-Five",a:"Kurt Vonnegut",y:1969,n:"War, trauma, and time told unstuck.",g:["classic","timebend","dark","war","literary","weird"],v:false},
+  {t:"The Left Hand of Darkness",a:"Ursula K. Le Guin",y:1969,n:"Gender and politics on a world without fixed sex.",g:["classic","cerebral","identity","other","feminist","politics"],v:true},
+  {t:"Roadside Picnic",a:"Arkady & Boris Strugatsky",y:1972,n:"The eerie aftermath of an alien visitation.",g:["classic","aliens","weird","dark","survival","earth"],v:true},
+  {t:"The Dispossessed",a:"Ursula K. Le Guin",y:1974,n:"An anarchist utopia held up to the light.",g:["classic","cerebral","politics","space","feminist","hopeful"],v:true},
+  {t:"The Female Man",a:"Joanna Russ",y:1975,n:"Four women across four realities; a feminist landmark.",g:["classic","feminist","identity","weird","cerebral"],v:true},
+  {t:"Woman on the Edge of Time",a:"Marge Piercy",y:1976,n:"A utopian future glimpsed from a psychiatric ward.",g:["classic","feminist","timebend","politics","hopeful","identity"],v:true},
+  {t:"Dreamsnake",a:"Vonda N. McIntyre",y:1978,n:"A healer's journey through a post-apocalyptic world.",g:["classic","survival","adventure","feminist","earth"],v:true},
+  {t:"Kindred",a:"Octavia E. Butler",y:1979,n:"A Black woman pulled back to the antebellum South.",g:["classic","timebend","identity","dark","survival","earth"],v:true},
+  {t:"The Handmaid's Tale",a:"Margaret Atwood",y:1985,n:"Theocracy and the control of women's bodies.",g:["modern","dystopia","dark","politics","feminist","earth"],v:true},
+  {t:"Dawn",a:"Octavia E. Butler",y:1987,n:"Survival, consent, and alien rescue after near-extinction.",g:["modern","aliens","identity","survival","cerebral"],v:true},
+  {t:"Neuromancer",a:"William Gibson",y:1984,n:"The novel that defined cyberspace and cyberpunk.",g:["modern","cyber","ai","adventure","dark"],v:false},
+  {t:"Snow Crash",a:"Neal Stephenson",y:1992,n:"The metaverse, memetics, and pizza delivery as warfare.",g:["modern","cyber","adventure","ai","breezy"],v:false},
+  {t:"The Diamond Age",a:"Neal Stephenson",y:1995,n:"Nanotech and a book that teaches a girl to think.",g:["modern","cyber","ai","cerebral"],v:false},
+  {t:"Altered Carbon",a:"Richard K. Morgan",y:2002,n:"Consciousness as downloadable data; noir in the far future.",g:["modern","cyber","adventure","ai","dark","consciousness"],v:false},
+  {t:"Ready Player One",a:"Ernest Cline",y:2011,n:"A treasure hunt inside a vast virtual world.",g:["contemporary","cyber","adventure","breezy"],v:false},
+  {t:"Ender's Game",a:"Orson Scott Card",y:1985,n:"Child soldiers trained to fight an alien war.",g:["modern","space","adventure","war","breezy","aliens"],v:false},
+  {t:"Hyperion",a:"Dan Simmons",y:1989,n:"Pilgrims' tales told on the road to a deadly shrine.",g:["modern","space","cerebral","adventure","aliens"],v:false},
+  {t:"A Fire Upon the Deep",a:"Vernor Vinge",y:1992,n:"Galaxy-spanning intelligence and a hive-mind species.",g:["modern","space","hardsf","aliens","adventure"],v:false},
+  {t:"Revelation Space",a:"Alastair Reynolds",y:2000,n:"Hard-edged gothic space opera from an ex-astrophysicist.",g:["modern","space","hardsf","dark","aliens"],v:false},
+  {t:"Leviathan Wakes",a:"James S.A. Corey",y:2011,n:"The Expanse begins: a lived-in, politically tense solar system.",g:["contemporary","space","adventure","breezy","politics"],v:false},
+  {t:"Ancillary Justice",a:"Ann Leckie",y:2013,n:"A ship's AI in a single human body seeks revenge.",g:["contemporary","space","ai","identity","cerebral","consciousness"],v:false},
+  {t:"The Long Way to a Small, Angry Planet",a:"Becky Chambers",y:2014,n:"A warm, found-family crew aboard a tunneling ship.",g:["contemporary","space","tender","hopeful","breezy"],v:true},
+  {t:"Ninefox Gambit",a:"Yoon Ha Lee",y:2016,n:"Math-as-physics warfare and a haunted general.",g:["contemporary","space","cerebral","challenging","war"],v:true},
+  {t:"A Memory Called Empire",a:"Arkady Martine",y:2019,n:"An ambassador navigating a seductive, deadly empire.",g:["contemporary","space","politics","cerebral","identity"],v:true},
+  {t:"A Psalm for the Wild-Built",a:"Becky Chambers",y:2021,n:"Gentle solarpunk about a tea monk and a robot.",g:["contemporary","hopeful","tender","ai","climate","breezy"],v:true},
+  {t:"Rendezvous with Rama",a:"Arthur C. Clarke",y:1973,n:"An enormous alien craft enters the solar system.",g:["classic","hardsf","aliens","space","adventure"],v:false},
+  {t:"Contact",a:"Carl Sagan",y:1985,n:"First radio contact and the meeting of science and faith.",g:["modern","hardsf","aliens","cerebral","space"],v:false},
+  {t:"Red Mars",a:"Kim Stanley Robinson",y:1992,n:"The rigorous, political terraforming of Mars.",g:["modern","hardsf","space","politics","ecology","challenging"],v:false},
+  {t:"The Sparrow",a:"Mary Doria Russell",y:1996,n:"A Jesuit-led mission to make first contact.",g:["modern","aliens","cerebral","dark","space"],v:true},
+  {t:"Blindsight",a:"Peter Watts",y:2006,n:"Consciousness itself questioned during an alien encounter.",g:["modern","hardsf","aliens","cerebral","consciousness","challenging","dark"],v:false},
+  {t:"Semiosis",a:"Sue Burke",y:2018,n:"Generations of colonists negotiating with intelligent plant life.",g:["contemporary","hardsf","aliens","ecology","survival"],v:true},
+  {t:"The Martian",a:"Andy Weir",y:2014,n:"One astronaut sciences his way to survival on Mars.",g:["contemporary","hardsf","survival","adventure","breezy","space"],v:false},
+  {t:"The Calculating Stars",a:"Mary Robinette Kowal",y:2018,n:"Alternate-history space race led by a woman computer.",g:["contemporary","hardsf","space","feminist","hopeful"],v:true},
+  {t:"Project Hail Mary",a:"Andy Weir",y:2021,n:"A lone astronaut, amnesia, and an unlikely interstellar friendship.",g:["contemporary","hardsf","aliens","adventure","breezy","space","tender"],v:false},
+  {t:"The Three-Body Problem",a:"Liu Cixin",y:2008,n:"First contact rooted in the Cultural Revolution; a global phenomenon.",g:["modern","hardsf","aliens","cerebral","challenging"],v:true},
+  {t:"The Dark Forest",a:"Liu Cixin",y:2008,n:"A chilling theory of why the universe stays silent.",g:["modern","hardsf","aliens","cerebral","challenging"],v:true},
+  {t:"Death's End",a:"Liu Cixin",y:2010,n:"The trilogy's cosmic, mind-stretching finale.",g:["contemporary","hardsf","aliens","cerebral","challenging","space"],v:true},
+  {t:"Vagabonds",a:"Hao Jingfang",y:2016,n:"A Mars-raised girl caught between two worlds.",g:["contemporary","cerebral","politics","identity","space"],v:true},
+  {t:"The Membranes",a:"Chi Ta-wei",y:1995,n:"A queer, prescient meditation on bodies and reality.",g:["modern","cyber","identity","weird","consciousness"],v:true},
+  {t:"Harmony",a:"Project Itoh",y:2008,n:"A utopia of enforced health and wellness, and its rebels.",g:["modern","dystopia","cerebral","dark"],v:true},
+  {t:"All You Need Is Kill",a:"Hiroshi Sakurazaka",y:2004,n:"A soldier trapped in a combat time loop.",g:["modern","timebend","war","adventure","breezy"],v:true},
+  {t:"The Calcutta Chromosome",a:"Amitav Ghosh",y:1995,n:"Science, mysticism, and malaria research.",g:["modern","weird","cerebral","identity","earth"],v:true},
+  {t:"Frankenstein in Baghdad",a:"Ahmed Saadawi",y:2013,n:"A creature assembled from war's dead stalks the city.",g:["contemporary","weird","dark","war","literary","earth"],v:true},
+  {t:"The Ten Percent Thief",a:"Lavanya Lakshminarayan",y:2020,n:"A fractured near-future Bangalore of haves and have-nots.",g:["contemporary","dystopia","politics","identity","earth"],v:true},
+  {t:"Brown Girl in the Ring",a:"Nalo Hopkinson",y:1998,n:"Caribbean folklore in a collapsed future Toronto.",g:["modern","afro","dystopia","survival","identity","earth"],v:true},
+  {t:"Who Fears Death",a:"Nnedi Okorafor",y:2010,n:"Post-apocalyptic Africa, prophecy, and survival.",g:["contemporary","afro","survival","identity","dark","other"],v:true},
+  {t:"Binti",a:"Nnedi Okorafor",y:2015,n:"A young woman carries her culture to a galactic university.",g:["contemporary","afro","space","identity","tender","breezy"],v:true},
+  {t:"Rosewater",a:"Tade Thompson",y:2016,n:"An alien biodome reshapes a Nigerian city.",g:["contemporary","afro","aliens","weird","earth"],v:true},
+  {t:"The Prey of Gods",a:"Nicky Drayden",y:2017,n:"Near-future South Africa, AI, demigods, and genetic chaos.",g:["contemporary","afro","ai","weird","adventure","earth"],v:true},
+  {t:"An Unkindness of Ghosts",a:"Rivers Solomon",y:2017,n:"A generation ship organized like the antebellum South.",g:["contemporary","space","identity","dark","politics"],v:true},
+  {t:"The Old Drift",a:"Namwali Serpell",y:2019,n:"Three families across a century of Zambian history and tech.",g:["contemporary","afro","literary","cerebral","earth"],v:true},
+  {t:"Riot Baby",a:"Tochi Onyebuchi",y:2020,n:"Sibling power, race, and rage in America.",g:["contemporary","afro","dark","politics","identity","earth"],v:true},
+  {t:"A Master of Djinn",a:"P. Djèlí Clark",y:2021,n:"A steampunk, magic-infused alternate Cairo.",g:["contemporary","afro","adventure","weird","breezy","earth"],v:true},
+  {t:"The Fifth Season",a:"N.K. Jemisin",y:2015,n:"A world of apocalyptic geology; first of three straight Hugo wins.",g:["contemporary","other","dark","identity","politics","challenging"],v:true},
+  {t:"The City We Became",a:"N.K. Jemisin",y:2020,n:"New York's boroughs incarnate as human avatars.",g:["contemporary","afro","weird","identity","adventure","earth"],v:true},
+  {t:"The Marrow Thieves",a:"Cherie Dimaline",y:2017,n:"Indigenous youth hunted for their dreams in a ravaged future.",g:["contemporary","dystopia","survival","identity","climate","earth"],v:true},
+  {t:"Trail of Lightning",a:"Rebecca Roanhorse",y:2018,n:"A monster hunter in a flooded, post-apocalyptic Diné homeland.",g:["contemporary","afro","adventure","survival","other","breezy"],v:true},
+  {t:"Tentacle",a:"Rita Indiana",y:2015,n:"Climate collapse, gender, and time travel in the Caribbean.",g:["contemporary","climate","weird","identity","timebend"],v:true},
+  {t:"Ink",a:"Sabrina Vourvoulias",y:2012,n:"A chilling near-future of immigration and biometric control.",g:["contemporary","dystopia","dark","politics","identity","earth"],v:true},
+  {t:"The Daughter of Doctor Moreau",a:"Silvia Moreno-Garcia",y:2022,n:"Moreau reimagined amid the Yucatán's caste war.",g:["contemporary","literary","identity","hardsf","earth"],v:true},
+  {t:"Parable of the Sower",a:"Octavia E. Butler",y:1993,n:"A prophetic vision of climate collapse and a new faith.",g:["modern","dystopia","climate","survival","hopeful","earth"],v:true},
+  {t:"Oryx and Crake",a:"Margaret Atwood",y:2003,n:"Bioengineering and the engineered end of humanity.",g:["modern","dystopia","climate","dark","hardsf","earth"],v:true},
+  {t:"The Road",a:"Cormac McCarthy",y:2006,n:"A father and son walk a dead world.",g:["modern","dystopia","dark","survival","literary","earth"],v:false},
+  {t:"The Hunger Games",a:"Suzanne Collins",y:2008,n:"Televised child combat in a stratified nation.",g:["modern","dystopia","adventure","breezy","politics","survival"],v:false},
+  {t:"The Windup Girl",a:"Paolo Bacigalupi",y:2009,n:"Biopunk Thailand in a calorie-starved future.",g:["modern","climate","dystopia","dark","hardsf","earth"],v:false},
+  {t:"Station Eleven",a:"Emily St. John Mandel",y:2014,n:"A traveling theater troupe after a pandemic.",g:["contemporary","dystopia","literary","survival","tender","earth"],v:false},
+  {t:"American War",a:"Omar El Akkad",y:2017,n:"A second U.S. civil war over fossil fuels.",g:["contemporary","dystopia","climate","dark","war","politics","earth"],v:true},
+  {t:"The Ministry for the Future",a:"Kim Stanley Robinson",y:2020,n:"A near-future blueprint for surviving climate catastrophe.",g:["contemporary","climate","politics","hopeful","hardsf","challenging","earth"],v:false},
+  {t:"Never Let Me Go",a:"Kazuo Ishiguro",y:2005,n:"A quiet, devastating story of clones and mortality.",g:["modern","literary","dark","tender","identity","consciousness","earth"],v:true},
+  {t:"The Power",a:"Naomi Alderman",y:2016,n:"Women develop the power to shock — and the world inverts.",g:["contemporary","feminist","politics","dark","weird","earth"],v:true},
+  {t:"Exhalation",a:"Ted Chiang",y:2019,n:"Philosophically rich stories from a master of short SF.",g:["contemporary","cerebral","hardsf","consciousness","literary"],v:true},
+  {t:"Klara and the Sun",a:"Kazuo Ishiguro",y:2021,n:"An Artificial Friend observes love and loss.",g:["contemporary","ai","tender","literary","consciousness","earth"],v:true},
+  {t:"Sea of Tranquility",a:"Emily St. John Mandel",y:2022,n:"Time travel threading pandemics, moon colonies, and art.",g:["contemporary","timebend","literary","tender","cerebral"],v:false},
+  {t:"Death of the Author",a:"Nnedi Okorafor",y:2025,n:"A Nigerian-American author whose robot novel reshapes her life.",g:["contemporary","afro","ai","literary","identity"],v:true},
+  {t:"The First Fifteen Lives of Harry August",a:"Claire North",y:2014,n:"A man who relives his life again and again.",g:["contemporary","timebend","cerebral","adventure","earth"],v:false},
+  {t:"Recursion",a:"Blake Crouch",y:2019,n:"A technology that lets people rewrite memory — and reality.",g:["contemporary","timebend","adventure","breezy","consciousness","earth"],v:false},
+  {t:"This Is How You Lose the Time War",a:"Amal El-Mohtar & Max Gladstone",y:2019,n:"Rival agents fall in love across timelines.",g:["contemporary","timebend","tender","love","literary","weird"],v:true},
+  {t:"The Ministry of Time",a:"Kaliane Bradley",y:2024,n:"A civil servant minds a time refugee from 1847.",g:["contemporary","timebend","tender","love","breezy","identity","earth"],v:true},
+  {t:"Gideon the Ninth",a:"Tamsyn Muir",y:2019,n:"Lesbian necromancers and swordplay in a gothic space empire.",g:["contemporary","space","weird","adventure","identity"],v:true},
+  {t:"The Vanished Birds",a:"Simon Jimenez",y:2020,n:"A lyrical, time-dilated space saga about a mysterious boy.",g:["contemporary","space","literary","tender","identity"],v:true},
+  {t:"The Space Between Worlds",a:"Micaiah Johnson",y:2020,n:"A traverser of parallel Earths survives only where her others die.",g:["contemporary","timebend","identity","adventure","politics"],v:true},
+  {t:"Light From Uncommon Stars",a:"Ryka Aoki",y:2021,n:"Violins, demonic bargains, and a galactic donut shop.",g:["contemporary","weird","tender","identity","aliens","earth"],v:true},
+  {t:"Some Desperate Glory",a:"Emily Tesh",y:2023,n:"A radicalized soldier confronts the propaganda she was raised on.",g:["contemporary","space","politics","identity","adventure"],v:true},
+  {t:"Translation State",a:"Ann Leckie",y:2023,n:"Identity, biology, and diplomacy among the Presger translators.",g:["contemporary","space","identity","aliens","consciousness","cerebral"],v:true}
+];
+
+/* ---------- QUESTIONS ---------- */
+const QUESTIONS = [
+  {q:"First things first — where do you want to wake up?",
+   o:[
+     {l:"On a starship, light-years from home.", t:{space:2}},
+     {l:"On a recognizable Earth… that's gone very wrong.", t:{earth:2,dystopia:1}},
+     {l:"Somewhere I can't even describe yet.", t:{other:2,weird:1}},
+     {l:"In a future Earth that actually figured things out.", t:{earth:1,hopeful:2,climate:1}}
+   ]},
+  {q:"Pick your ideal reading night:",
+   o:[
+     {l:"A big, sweeping adventure with real stakes.", t:{adventure:2,space:1}},
+     {l:"A puzzle that quietly rewires my brain.", t:{cerebral:2,timebend:1,hardsf:1}},
+     {l:"Something tender that makes me feel things.", t:{tender:2,love:1}},
+     {l:"Beautiful, strange, and a little bleak.", t:{dark:2,literary:1,weird:1}}
+   ]},
+  {q:"How do you feel about… science?",
+   o:[
+     {l:"Give me the rivets and the math.", t:{hardsf:2,space:1}},
+     {l:"Neon, cities, machines, and AI.", t:{cyber:2,ai:2}},
+     {l:"I'm here for people and ideas, not equations.", t:{literary:2,feminist:1,identity:1}},
+     {l:"Myth, magic, and the unexplained welcome.", t:{afro:2,weird:1,other:1}}
+   ]},
+  {q:"Choose your era of cosmic taste:",
+   o:[
+     {l:"Vintage classics that started it all (pre-1980).", t:{classic:3}},
+     {l:"The big modern landmarks (1980s–2000s).", t:{modern:3}},
+     {l:"Fresh off the press (2010s–now).", t:{contemporary:3}}
+   ]},
+  {q:"What should the story REALLY be about?",
+   o:[
+     {l:"Who we are, and who gets to belong.", t:{identity:2,feminist:1,afro:1}},
+     {l:"Power, politics, and resistance.", t:{politics:2,dystopia:1}},
+     {l:"Survival against impossible odds.", t:{survival:2,dark:1}},
+     {l:"Reality, consciousness — what's even real?", t:{consciousness:2,cerebral:1,timebend:1}}
+   ]},
+  {q:"Be honest about your reading energy:",
+   o:[
+     {l:"A page-turner I physically cannot put down.", t:{breezy:2,adventure:1}},
+     {l:"Bring the challenge — I'll take notes.", t:{challenging:2,cerebral:1}},
+     {l:"Somewhere comfortably in between.", t:{tender:1,literary:1,space:1}}
+   ]},
+  {q:"Last one. Whose voice do you want most?",
+   o:[
+     {l:"Surprise me — just the strongest match.", t:{}},
+     {l:"Lift up underrepresented & global voices.", t:{__voice:1}}
+   ]}
+];
+
+/* ---------- LABELS for the "why we picked it" line ---------- */
+const LABELS = {
+  space:"deep-space adventure", hardsf:"rigorous science", cyber:"neon & circuitry",
+  dystopia:"a dystopian edge", climate:"climate & ecology", timebend:"bent time & reality",
+  aliens:"first contact", afro:"global myth & Afrofuturism", ai:"AI & robots",
+  feminist:"a feminist vision", literary:"literary craft", cerebral:"big ideas",
+  adventure:"page-turning action", weird:"the strange & surreal", tender:"heart & warmth",
+  love:"romance", hopeful:"hope for the future", dark:"dark & haunting",
+  survival:"survival stakes", politics:"power & politics", consciousness:"the nature of mind",
+  identity:"identity & belonging", war:"conflict & war", ecology:"ecology",
+  space_set:"", earth:"a recognizable Earth", other:"strange new worlds",
+  breezy:"a fast, fun read", challenging:"a meaty challenge"
+};
+
+/* ---------- STATE & RENDER ---------- */
+let qi = 0;
+const weights = {};
+let voiceBoost = false;
+const stage = document.getElementById('stage');
+
+function addWeights(t){
+  for(const k in t){
+    if(k==="__voice"){ voiceBoost = true; continue; }
+    weights[k] = (weights[k]||0) + t[k];
+  }
+}
+
+function renderIntro(){
+  qi = 0;
+  for(const k in weights) delete weights[k];
+  voiceBoost = false;
+  stage.innerHTML = `
+    <div class="burst">TAKE<br>THE<br>QUIZ!</div>
+    <div class="stagger">
+      <span class="eyebrow">Personality Test ★ Sci-Fi</span>
+      <h1 class="title">Which Sci-Fi<br>Novel <em>Are</em> You?</h1>
+      <p class="lede">Seven snappy questions. One hundred legendary novels in the hopper — spanning 1818 to 2025, a dozen-plus countries, and every flavor of the future. Answer honestly and we'll beam back your <b>three</b> perfect matches.</p>
+      <button class="btn" id="startBtn">Start the quiz →</button>
+    </div>`;
+  document.getElementById('startBtn').onclick = ()=>renderQuestion();
+}
+
+function renderQuestion(){
+  const Q = QUESTIONS[qi];
+  const segs = QUESTIONS.map((_,i)=>`<div class="seg ${i<=qi?'on':''}"></div>`).join('');
+  const keys = ['A','B','C','D'];
+  const opts = Q.o.map((o,i)=>`
+    <button class="opt" data-i="${i}">
+      <span class="key">${keys[i]}</span>
+      <span>${o.l}</span>
+    </button>`).join('');
+  stage.innerHTML = `
+    <div class="fade">
+      <div class="progress">${segs}</div>
+      <div class="qmeta">Question ${qi+1} / ${QUESTIONS.length}</div>
+      <h2 class="q">${Q.q}</h2>
+      <div class="options stagger">${opts}</div>
+    </div>`;
+  stage.querySelectorAll('.opt').forEach(btn=>{
+    btn.onclick = ()=>{
+      addWeights(Q.o[+btn.dataset.i].t);
+      qi++;
+      if(qi < QUESTIONS.length) renderQuestion();
+      else renderResults();
+    };
+  });
+}
+
+function scoreBooks(){
+  return BOOKS.map(b=>{
+    let s = 0;
+    b.g.forEach(tag=>{ if(weights[tag]) s += weights[tag]; });
+    if(voiceBoost && b.v) s += 3;
+    s += Math.random()*0.6; // gentle tie-breaker for variety
+    return {b, s};
+  }).sort((x,y)=>y.s-x.s);
+}
+
+function whyLine(b){
+  const matched = b.g
+    .filter(tag => weights[tag] && LABELS[tag])
+    .sort((a,c)=>weights[c]-weights[a])
+    .slice(0,2)
+    .map(tag=>LABELS[tag]);
+  if(voiceBoost && b.v) matched.push("a vital underrepresented voice");
+  const uniq = [...new Set(matched)].slice(0,2);
+  if(uniq.length===0) return "A wildcard pick the cosmos thinks you'll love.";
+  if(uniq.length===1) return `Matched your taste for <b>${uniq[0]}</b>.`;
+  return `Matched your taste for <b>${uniq[0]}</b> and <b>${uniq[1]}</b>.`;
+}
+
+function renderResults(){
+  const top = scoreBooks().slice(0,3);
+  const cards = top.map((r,i)=>{
+    const b = r.b;
+    return `
+      <div class="pick ${b.v?'voice':''}">
+        <div class="rank">${i+1}</div>
+        <div class="body">
+          ${b.v?'<span class="flag">★ Global / underrepresented voice</span>':''}
+          <h3>${b.t}</h3>
+          <div class="byline">${b.a} · ${b.y}</div>
+          <p class="blurb">${b.n}</p>
+          <span class="why">${whyLine(b)}</span>
+        </div>
+      </div>`;
+  }).join('');
+  stage.innerHTML = `
+    <div class="burst">YOUR<br>3<br>BOOKS!</div>
+    <div class="stagger">
+      <div class="results-head">Your Cosmic<br>Matches</div>
+      <p class="results-sub">Beamed in from the list of 100. Start at #1 — and if none land, the runners-up are right behind them.</p>
+      ${cards}
+      <div class="actions">
+        <button class="btn teal" id="again">↺ Retake the quiz</button>
+      </div>
+      <p class="footer-note">Every recommendation is drawn from the 100-novel diverse reading list. Tweak your answers for a totally different set.</p>
+    </div>`;
+  document.getElementById('again').onclick = ()=>renderIntro();
+  document.querySelector('.frame').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+renderIntro();
+</script>
+</body>
+</html>
